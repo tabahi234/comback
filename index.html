@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hybrid Beast: Ultimate</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --bg: #000000; --card: #111; --primary: #ff3333; --rest: #00ff88; --text: #e0e0e0; --input-bg: #1e1e1e; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+        .hidden { display: none !important; }
+
+        /* ANIMATIONS */
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+
+        /* UTILS */
+        .btn { border: none; padding: 12px 20px; border-radius: 8px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: 0.2s; }
+        .btn:active { transform: scale(0.95); }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 15px rgba(255, 51, 51, 0.3); }
+        .btn-rest { background: var(--rest); color: #000; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3); }
+        .btn-dark { background: #222; color: #fff; border: 1px solid #333; }
+        .btn-outline { background: transparent; border: 1px solid #444; color: #888; padding: 5px 10px; font-size: 0.7rem; }
+        .btn-danger { background: rgba(255, 0, 0, 0.1); color: var(--primary); border: 1px solid var(--primary); animation: shake 2s infinite; }
+
+        /* LAYOUT */
+        header { padding: 20px; background: rgba(8,8,8,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid #222; position: sticky; top: 0; z-index: 50; }
+        .hero { margin: 20px; background: linear-gradient(145deg, #800000, #400000); padding: 25px; border-radius: 16px; position: relative; overflow: hidden; color: white; box-shadow: 0 10px 30px rgba(255,0,0,0.1); }
+        .hero h1 { font-style: italic; text-transform: uppercase; letter-spacing: -0.5px; margin: 5px 0; }
+        
+        /* QUOTE BOX */
+        .quote-box {
+            margin: 0 20px 20px; padding: 20px; border-left: 2px solid var(--primary);
+            background: linear-gradient(90deg, #111, #000); border-radius: 0 12px 12px 0;
+            font-style: italic; color: #aaa; font-size: 0.9rem; position: relative;
+        }
+
+        /* CARDS */
+        .card { background: var(--card); border: 1px solid #222; border-radius: 12px; padding: 20px; margin-bottom: 15px; }
+        
+        /* EXERCISE LOGGING UI */
+        .ex-row { background: #0a0a0a; border: 1px solid #222; padding: 15px; border-radius: 12px; margin-bottom: 10px; position: relative; }
+        .ex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .ex-title { font-weight: bold; color: #fff; font-size: 1rem; }
+        .ex-inputs { display: flex; gap: 8px; align-items: center; }
+        .input-group { flex: 1; display: flex; flex-direction: column; }
+        .input-group label { font-size: 0.65rem; color: #666; margin-bottom: 2px; text-transform: uppercase; }
+        .log-input { background: var(--input-bg); border: 1px solid #333; color: white; padding: 10px; border-radius: 6px; width: 100%; text-align: center; font-size: 1rem; outline: none; }
+        .log-input:focus { border-color: var(--primary); }
+        .last-log { font-size: 0.7rem; color: var(--primary); margin-top: 5px; text-align: right; }
+
+        /* TROPHIES */
+        .trophy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .trophy { background: #1a1a1a; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #333; opacity: 0.4; filter: grayscale(1); transition: 0.3s; }
+        .trophy.unlocked { opacity: 1; filter: grayscale(0); border-color: var(--primary); background: rgba(255, 51, 51, 0.1); transform: scale(1.05); }
+        .trophy i { font-size: 1.5rem; color: gold; margin-bottom: 5px; }
+        .trophy span { font-size: 0.7rem; display: block; color: #fff; }
+
+        /* NAV */
+        .nav { position: fixed; bottom: 0; width: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); border-top: 1px solid #222; display: flex; justify-content: space-around; padding: 15px; z-index: 100; }
+        .nav-item { color: #555; font-size: 0.7rem; text-align: center; width: 25%; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); transform: translateY(-2px); }
+        .nav-item i { font-size: 1.2rem; display: block; margin-bottom: 5px; }
+
+        /* PREMIUM GLASS MODALS */
+        .modal { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(15px); 
+            z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; 
+            animation: fadeIn 0.2s ease;
+        }
+        .modal.show { display: flex; }
+        .modal-box { 
+            background: linear-gradient(145deg, #151515, #0a0a0a); 
+            width: 100%; max-width: 500px; padding: 30px; 
+            border-radius: 20px; border: 1px solid #333; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            max-height: 85vh; overflow-y: auto; text-align: center;
+        }
+        
+        /* ROAST ALERT SPECIFIC */
+        .roast-box { border-color: var(--primary); box-shadow: 0 0 30px rgba(255, 51, 51, 0.2); }
+        .roast-icon { font-size: 3rem; color: var(--primary); margin-bottom: 10px; animation: shake 0.5s; }
+
+        /* STATS GRID */
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stat-box { background: #0a0a0a; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #222; cursor: pointer; transition: 0.2s; }
+        .stat-box:active { transform: scale(0.98); background: #111; }
+    </style>
+</head>
+<body>
+
+    <div id="login-modal" class="modal show">
+        <div class="modal-box">
+            <h1 style="color:var(--primary); text-transform: uppercase; font-style: italic; letter-spacing: 2px;">Hybrid Beast</h1>
+            <p style="color:#888; margin: 10px 0;">66kg ➔ 85kg • The Protocol</p>
+            <input type="text" id="username-input" class="log-input" placeholder="ENTER NAME" style="margin: 20px 0; text-transform: uppercase;">
+            <button class="btn btn-primary" style="width:100%" onclick="app.login()">Initialize</button>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <header>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h2 id="user-display" style="text-transform:uppercase; font-style:italic;">...</h2>
+                    <p style="color:#666; font-size:0.8rem;">Day <span id="day-display">1</span> • <span id="streak-display">0</span> Streak</p>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:1.4rem; font-weight:900; color:var(--primary); font-style:italic;">85 KG</div>
+                    <div style="font-size:0.7rem; color:#666; letter-spacing:1px;">TARGET</div>
+                </div>
+            </div>
+            <div style="background:#222; height:6px; margin-top:15px; width:100%; border-radius:3px;">
+                <div id="weight-progress" style="background:var(--primary); height:100%; width:0%; border-radius:3px; box-shadow: 0 0 10px var(--primary);"></div>
+            </div>
+        </header>
+
+        <div id="view-train">
+            <div class="quote-box">
+                <div class="quote-text" id="daily-quote">"Pain is weakness leaving the body."</div>
+            </div>
+
+            <div class="hero">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <h3 style="font-size:0.9rem; opacity:0.8; margin-bottom:5px;">TODAY'S SPLIT</h3>
+                    <div style="background:rgba(0,0,0,0.5); padding:2px 8px; border-radius:4px; font-size:0.7rem;" id="split-type">TYPE</div>
+                </div>
+                <h1 id="workout-title">...</h1>
+                <p id="workout-desc" style="opacity:0.8; margin-bottom:15px; font-size:0.9rem;">...</p>
+                <button class="btn" style="background:white; color:black; width:100%; box-shadow: 0 5px 15px rgba(0,0,0,0.3);" onclick="app.openSession()">Start Training</button>
+            </div>
+
+            <div style="padding: 0 20px 20px;">
+                <h3 style="margin-bottom:10px; font-size:0.9rem; text-transform:uppercase; color:#666;">Physique Tracking</h3>
+                <div class="stat-grid">
+                    <div class="stat-box" onclick="app.openWeightModal()">
+                        <div class="stat-val"><span id="val-weight">66</span>kg</div>
+                        <div class="stat-lbl">Current Weight</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val">+<span id="val-gain">0</span>kg</div>
+                        <div class="stat-lbl">Gained</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-diet" class="hidden" style="padding: 20px;">
+            <h2 style="color:var(--primary); margin-bottom:10px; text-transform:uppercase; font-style:italic;">Bulking Fuel</h2>
+            <p style="color:#888; margin-bottom:20px; font-size:0.9rem;">66kg to 85kg happens here. Don't skip meals.</p>
+
+            <button class="btn btn-dark" style="width:100%; border-color:var(--primary); color:var(--primary); margin-bottom:15px;" onclick="document.getElementById('recipe-modal').classList.add('show'); app.vibe();">
+                <i class="fas fa-blender"></i> 1,000 Calorie Shake Recipe
+            </button>
+
+            <div class="card">
+                <h3 style="color:#fff; margin-bottom:15px;">Cheap Bulk Staples</h3>
+                <div style="font-size:0.9rem;">
+                    <div style="border-bottom:1px solid #222; padding:10px 0;">🍳 <b>Breakfast:</b> 4 Eggs + 3 Toast</div>
+                    <div style="border-bottom:1px solid #222; padding:10px 0;">🍚 <b>Lunch:</b> Rice + Lentils/Beans + Oil</div>
+                    <div style="border-bottom:1px solid #222; padding:10px 0;">🥔 <b>Dinner:</b> Potatoes + Chicken/Beef</div>
+                    <div style="padding:10px 0;">🥜 <b>Snack:</b> Peanuts (Highest calorie nut)</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-settings" class="hidden" style="padding: 20px;">
+            <h2 style="color:#fff;">Profile & Trophies</h2>
+            
+            <div class="card" style="margin-top:20px;">
+                <h3 style="color:#fff; font-size:1rem;">Trophy Cabinet</h3>
+                <div class="trophy-grid">
+                    <div class="trophy" id="t-1"><i class="fas fa-play"></i><span>Started</span></div>
+                    <div class="trophy" id="t-3"><i class="fas fa-fire"></i><span>3 Day Streak</span></div>
+                    <div class="trophy" id="t-7"><i class="fas fa-medal"></i><span>1 Week</span></div>
+                    <div class="trophy" id="t-30"><i class="fas fa-crown"></i><span>30 Days</span></div>
+                    <div class="trophy" id="t-70kg"><i class="fas fa-dumbbell"></i><span>Hit 70kg</span></div>
+                    <div class="trophy" id="t-80kg"><i class="fas fa-weight-hanging"></i><span>Hit 80kg</span></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:20px; text-align:center; border-color: #331111; background: #0a0505;">
+                <p style="color:#666; font-size:0.9rem; margin-bottom:15px;">Reset progress to Day 1.</p>
+                <button class="btn btn-danger" style="width:100%" onclick="app.openResetModal()">RESET ALL DATA</button>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <div class="nav-item active" id="nav-train" onclick="app.tab('train', this)"><i class="fas fa-dumbbell"></i>Lift</div>
+            <div class="nav-item" id="nav-diet" onclick="app.tab('diet', this)"><i class="fas fa-drumstick-bite"></i>Bulk</div>
+            <div class="nav-item" id="nav-settings" onclick="app.tab('settings', this)"><i class="fas fa-cog"></i>Set</div>
+        </nav>
+    </div>
+
+    <div id="session-modal" class="modal">
+        <div class="modal-box" style="text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h2 id="session-title" style="text-transform:uppercase; font-style:italic; font-size:1.2rem;">...</h2>
+                <div onclick="document.getElementById('session-modal').classList.remove('show'); app.vibe();" style="padding:10px; cursor:pointer;">✕</div>
+            </div>
+            
+            <p style="color:#888; font-size:0.8rem; margin-bottom:15px; text-align:left;">
+                Log your top set. Beat last week's numbers.
+            </p>
+
+            <div id="exercise-list"></div>
+
+            <button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="app.completeDay()">FINISH WORKOUT</button>
+        </div>
+    </div>
+
+    <div id="rest-modal" class="modal">
+        <div class="modal-box" style="border-color: var(--rest);">
+            <i class="fas fa-bed" style="font-size:3rem; color:var(--rest); margin-bottom:15px; display:block;"></i>
+            <h3 style="color:var(--rest); margin-bottom:10px;">ACTIVE RECOVERY</h3>
+            <p style="color:#aaa; margin-bottom:20px;">Rest is when muscles grow. Mark as complete?</p>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-dark" style="flex:1" onclick="document.getElementById('rest-modal').classList.remove('show')">Not Yet</button>
+                <button class="btn btn-rest" style="flex:1" onclick="app.confirmRest()">CONFIRM</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="roast-modal" class="modal">
+        <div class="modal-box roast-box">
+            <div class="roast-icon"><i class="fas fa-skull"></i></div>
+            <h2 style="color:var(--primary);">WEAKNESS DETECTED</h2>
+            <p id="roast-text" style="font-size:1.2rem; font-weight:bold; margin:20px 0; color:#fff;">...</p>
+            <button class="btn btn-dark" style="width:100%" onclick="document.getElementById('roast-modal').classList.remove('show'); app.vibe();">I'll Do It.</button>
+        </div>
+    </div>
+
+    <div id="recipe-modal" class="modal">
+        <div class="modal-box" style="text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="color:var(--primary);">Mass Gainer 🦍</h3>
+                <div onclick="document.getElementById('recipe-modal').classList.remove('show'); app.vibe();">✕</div>
+            </div>
+            <ul style="margin: 20px 0 20px 20px; color:#ddd; line-height:1.8; font-size:0.95rem;">
+                <li>2 Cups Whole Milk</li>
+                <li>1 Cup Oats (Blended)</li>
+                <li>2 Tbsp Peanut Butter</li>
+                <li>2 Bananas</li>
+                <li>1 Scoop Whey (Optional)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="weight-modal" class="modal">
+        <div class="modal-box">
+            <h3 style="color:#fff; margin-bottom:10px;">Update Weight</h3>
+            <input type="number" id="new-weight-input" class="log-input" placeholder="KG" style="margin-bottom:20px; font-size:1.5rem;">
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-dark" style="flex:1" onclick="document.getElementById('weight-modal').classList.remove('show')">Cancel</button>
+                <button class="btn btn-primary" style="flex:1" onclick="app.saveWeight()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="reset-modal" class="modal">
+        <div class="modal-box" style="border-color: var(--primary);">
+            <i class="fas fa-radiation" style="font-size:3rem; color:var(--primary); margin-bottom:15px; display:block;"></i>
+            <h3 style="color:var(--primary); margin-bottom:10px;">NUCLEAR OPTION</h3>
+            <p style="color:#aaa; margin-bottom:20px;">This will wipe everything. Are you quitting?</p>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-dark" style="flex:1" onclick="document.getElementById('reset-modal').classList.remove('show')">No</button>
+                <button class="btn btn-danger" style="flex:1" onclick="app.confirmReset()">YES, WIPE IT</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 6 DAY HYBRID SPLIT ---
+        const Schedule = [
+            { id: "day1", type: "Upper Body", title: "Upper (Cali Dominant)", focus: "Control & Density" },
+            { id: "day2", type: "Legs & Core", title: "Legs + Engine", focus: "Squats, RDL, Core" }, 
+            { id: "day3", type: "Push", title: "Push (Hypertrophy)", focus: "Chest, Shoulders, Tris" },
+            { id: "day4", type: "Pull", title: "Pull (Hypertrophy)", focus: "Back, Biceps, Rear Delts" },
+            { id: "day5", type: "Skill", title: "Cali Skill + Hyp", focus: "Muscle-ups/Weighted Pulls" },
+            { id: "day6", type: "Full Body", title: "Pump + Conditioning", focus: "Athleticism & Volume" },
+            { id: "day7", type: "Rest", title: "Active Recovery", focus: "Stretch, Eat, Sleep" }
+        ];
+
+        const Exercises = {
+            "day1": [
+                { name: "Pull-ups", sets: "4 x 6-10" },
+                { name: "Dips", sets: "4 x 8-12" },
+                { name: "Push-ups", sets: "3 x 15-20" },
+                { name: "Inverted Rows", sets: "3 x 10-12" },
+                { name: "Pike Push-ups", sets: "3 x 8-10" }
+            ],
+            "day2": [
+                { name: "Squats", sets: "4 x 8-10" },
+                { name: "Leg Press", sets: "3 x 12" },
+                { name: "RDL", sets: "3 x 8-10" },
+                { name: "Walking Lunges", sets: "3 x 10/leg" },
+                { name: "Calf Raises", sets: "4 x 15-20" },
+                { name: "Hanging Knee Raises", sets: "3 x 12" },
+                { name: "Plank", sets: "3 x 40-60s" }
+            ],
+            "day3": [
+                { name: "Bench Press", sets: "4 x 8-10" },
+                { name: "Overhead Press", sets: "3 x 8-12" },
+                { name: "Incline DB Press", sets: "3 x 10-12" },
+                { name: "Lateral Raises", sets: "4 x 15" },
+                { name: "Tricep Pushdowns", sets: "3 x 12-15" }
+            ],
+            "day4": [
+                { name: "Lat Pulldowns", sets: "4 x 10-12" },
+                { name: "Seated Cable Row", sets: "3 x 10-12" },
+                { name: "Face Pulls", sets: "4 x 15" },
+                { name: "Barbell Curls", sets: "3 x 8-10" },
+                { name: "Hammer Curls", sets: "3 x 12" }
+            ],
+            "day5": [
+                { name: "Weighted Pull-ups", sets: "5 x 3-5" },
+                { name: "Weighted Dips", sets: "4 x 5-8" },
+                { name: "Explosive Push-ups", sets: "4 x 8" },
+                { name: "L-Sit Hold", sets: "4 x Max" }
+            ],
+            "day6": [
+                { name: "Burpees", sets: "3 x 15" },
+                { name: "Kettlebell Swings", sets: "4 x 20" },
+                { name: "Bodyweight Squats", sets: "4 x 25" },
+                { name: "Chin-ups", sets: "4 x Max" }
+            ],
+            "day7": [
+                { name: "Stretch Routine", sets: "20 mins" },
+                { name: "Walk", sets: "30 mins" }
+            ]
+        };
+
+        const Quotes = [
+            "We suffer more in imagination than in reality.",
+            "No man has the right to be an amateur in the matter of physical training.",
+            "Comfort is the enemy of progress.",
+            "The body achieves what the mind believes.",
+            "Discipline equals freedom.",
+            "Your future self is watching you right now through memories.",
+            "Do it for the person who wants to see you fail.",
+            "Pain is temporary. Quitting lasts forever."
+        ];
+
+        const Roasts = [
+            "Your grandma lifts heavier than that.",
+            "Skipping? Go back to bed then.",
+            "Weakness is a choice. You're making it.",
+            "Do you want to stay 66kg forever?",
+            "Respect the process, or stay small.",
+            "Excuses burn zero calories.",
+            "That's cute. Now do the rep."
+        ];
+
+        const app = {
+            state: { user: null, day: 1, weight: 66, startWeight: 66, logs: {}, completed: [] },
+
+            init: function() {
+                const s = localStorage.getItem('hybridBeast_Ult');
+                if (s) this.state = JSON.parse(s);
+                if (this.state.user) {
+                    document.getElementById('login-modal').classList.remove('show');
+                    document.getElementById('main-app').classList.remove('hidden');
+                    this.render();
+                    this.checkTrophies();
+                }
+                const rnd = Math.floor(Math.random() * Quotes.length);
+                document.getElementById('daily-quote').innerText = Quotes[rnd];
+            },
+
+            vibe: function() { if(navigator.vibrate) navigator.vibrate(50); },
+
+            login: function() {
+                this.vibe();
+                const n = document.getElementById('username-input').value;
+                if (!n) return alert("Name required");
+                this.state.user = n;
+                this.save();
+                this.init();
+            },
+
+            render: function() {
+                document.getElementById('user-display').innerText = this.state.user;
+                document.getElementById('day-display').innerText = this.state.day;
+                document.getElementById('streak-display').innerText = this.state.completed.length;
+                document.getElementById('val-weight').innerText = this.state.weight;
+                document.getElementById('val-gain').innerText = (this.state.weight - this.state.startWeight).toFixed(1);
+
+                const totalGain = 85 - 66;
+                const currentGain = this.state.weight - 66;
+                let pct = (currentGain / totalGain) * 100;
+                if(pct < 0) pct = 0; if(pct > 100) pct = 100;
+                document.getElementById('weight-progress').style.width = pct + "%";
+
+                const dayIndex = (this.state.day - 1) % 7;
+                const session = Schedule[dayIndex];
+                document.getElementById('split-type').innerText = session.type;
+                document.getElementById('workout-title').innerText = session.title;
+                document.getElementById('workout-desc').innerText = session.focus;
+            },
+
+            openSession: function() {
+                this.vibe();
+                const dayIndex = (this.state.day - 1) % 7;
+                const sessionID = Schedule[dayIndex].id;
+                
+                // NEW REST DAY MODAL TRIGGER
+                if(sessionID === "day7") {
+                    document.getElementById('rest-modal').classList.add('show');
+                    return;
+                }
+
+                const exs = Exercises[sessionID];
+                document.getElementById('session-title').innerText = Schedule[dayIndex].title;
+                const list = document.getElementById('exercise-list');
+                list.innerHTML = "";
+
+                exs.forEach((ex, idx) => {
+                    const last = this.state.logs[ex.name] || { sets: '-', weight: '-', reps: '-' };
+                    const div = document.createElement('div');
+                    div.className = "ex-row";
+                    div.innerHTML = `
+                        <div class="ex-header">
+                            <div class="ex-title">${ex.name}</div>
+                            <button class="btn-outline" onclick="app.roastUser()"><i class="fas fa-forward"></i> SKIP</button>
+                        </div>
+                        <div style="font-size:0.8rem; color:#888; margin-bottom:10px;">Goal: ${ex.sets}</div>
+                        <div class="ex-inputs">
+                            <div class="input-group">
+                                <label>Sets</label>
+                                <input type="number" class="log-input" id="s-${idx}" placeholder="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Reps</label>
+                                <input type="number" class="log-input" id="r-${idx}" placeholder="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Weight</label>
+                                <input type="number" class="log-input" id="w-${idx}" placeholder="0">
+                            </div>
+                        </div>
+                        <div class="last-log">Last: ${last.sets} x ${last.reps} @ ${last.weight}kg</div>
+                    `;
+                    list.appendChild(div);
+                });
+
+                document.getElementById('session-modal').classList.add('show');
+            },
+
+            roastUser: function() {
+                this.vibe();
+                const rnd = Math.floor(Math.random() * Roasts.length);
+                document.getElementById('roast-text').innerText = Roasts[rnd];
+                document.getElementById('roast-modal').classList.add('show');
+            },
+
+            confirmRest: function() {
+                document.getElementById('rest-modal').classList.remove('show');
+                this.completeDay(true); // true means skip validation
+            },
+
+            completeDay: function(skipValidation = false) {
+                this.vibe();
+                const dayIndex = (this.state.day - 1) % 7;
+                const sessionID = Schedule[dayIndex].id;
+
+                if(sessionID !== "day7" && !skipValidation) {
+                    const exs = Exercises[sessionID];
+                    let hasData = false;
+
+                    exs.forEach((ex, idx) => {
+                        const s = document.getElementById(`s-${idx}`).value;
+                        const w = document.getElementById(`w-${idx}`).value;
+                        const r = document.getElementById(`r-${idx}`).value;
+                        if(s && w && r) {
+                            this.state.logs[ex.name] = { sets: s, weight: w, reps: r };
+                            hasData = true;
+                        }
+                    });
+
+                    if(!hasData && !confirm("No data entered. Finish anyway?")) return;
+                }
+
+                this.state.completed.push(this.state.day);
+                this.state.day++;
+                this.save();
+                this.checkTrophies();
+                document.getElementById('session-modal').classList.remove('show');
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                this.render();
+            },
+
+            openWeightModal: function() { document.getElementById('weight-modal').classList.add('show'); this.vibe(); },
+            
+            saveWeight: function() {
+                const w = parseFloat(document.getElementById('new-weight-input').value);
+                if(w) { 
+                    this.state.weight = w; 
+                    this.save(); 
+                    this.render(); 
+                    this.checkTrophies();
+                    document.getElementById('weight-modal').classList.remove('show'); 
+                }
+            },
+
+            checkTrophies: function() {
+                const d = this.state.completed.length;
+                const w = this.state.weight;
+                if(d > 0) document.getElementById('t-1').classList.add('unlocked');
+                if(d >= 3) document.getElementById('t-3').classList.add('unlocked');
+                if(d >= 7) document.getElementById('t-7').classList.add('unlocked');
+                if(d >= 30) document.getElementById('t-30').classList.add('unlocked');
+                if(w >= 70) document.getElementById('t-70kg').classList.add('unlocked');
+                if(w >= 80) document.getElementById('t-80kg').classList.add('unlocked');
+            },
+
+            openResetModal: function() { document.getElementById('reset-modal').classList.add('show'); this.vibe(); },
+            confirmReset: function() { localStorage.removeItem('hybridBeast_Ult'); location.reload(); },
+
+            tab: function(name, el) {
+                this.vibe();
+                ['train','diet','settings'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+                document.getElementById('view-'+name).classList.remove('hidden');
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                el.classList.add('active');
+            },
+
+            save: function() { localStorage.setItem('hybridBeast_Ult', JSON.stringify(this.state)); }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
